@@ -1,7 +1,8 @@
 import { loadLevelPack } from './levels.js';
 import { BIKES, createBike, stepBike, speedKmh, consumeEvents } from './physics.js';
 import { GameRenderer, HeroRenderer } from './render.js';
-import { ProgressStore, defaultProgress } from './storage.js';
+import { ProgressStore } from './storage.js';
+import { defaultProgress } from './progress.js';
 import { GameAudio } from './audio.js';
 import { mapKeyboardInput, mapKeypadInput, isClassicKeyCode } from './input.js';
 import {
