@@ -91,3 +91,18 @@ test('all thirty tracks remain numerically stable for two seconds', () => {
     }
   }
 });
+
+test('the physics solver is never called after a crash', () => {
+  const track = pack.leagues[0].tracks[5];
+  const bike = createBike(track, BIKES[0]);
+  for (let i = 0; i < 800 && !bike.crashed; i += 1) {
+    stepBike(bike, ENGINE_STEP, { throttle: 1, brake: 0, lean: 0 });
+  }
+  assert.equal(bike.crashed, true);
+  const frozen = { x: bike.x, y: bike.y, elapsed: bike.elapsed, crashTimer: bike.crashTimer };
+  for (let i = 0; i < 30; i += 1) stepBike(bike, ENGINE_STEP, { throttle: 0, brake: 0, lean: 0 });
+  assert.equal(bike.x, frozen.x);
+  assert.equal(bike.y, frozen.y);
+  assert.equal(bike.elapsed, frozen.elapsed);
+  assert.equal(bike.crashTimer, frozen.crashTimer);
+});

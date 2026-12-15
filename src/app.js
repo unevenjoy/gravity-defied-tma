@@ -830,8 +830,22 @@ function stepRace(dt) {
     updateCountdown(dt);
     return;
   }
-  if (race.phase === 'crashed' || race.phase === 'finished') {
-    // Let the bike tumble/coast for a moment before the result panel appears.
+  if (race.phase === 'crashed') {
+    // The crash is already recorded. Never call the fixed-point solver again:
+    // its collision-resolution do/while can in rare poses keep running after
+    // the rider is down, freezing the WebView before the result panel shows.
+    // Keep only the lightweight ragdoll/particle animation.
+    state.gameView.update(dt, race.bike);
+    updateHud();
+    if (!race.crashShown && performance.now() - race.crashAt > 1050) {
+      race.crashShown = true;
+      showCrashModal();
+    }
+    return;
+  }
+
+  if (race.phase === 'finished') {
+    // Let the bike coast briefly before the result panel appears.
     race.accumulator += Math.min(dt, 0.05);
     let guard = 0;
     while (race.accumulator >= FIXED_STEP && guard < 6) {
@@ -842,11 +856,7 @@ function stepRace(dt) {
     }
     state.gameView.update(dt, race.bike);
     updateHud();
-    if (race.phase === 'crashed' && !race.crashShown && performance.now() - race.crashAt > 1050) {
-      race.crashShown = true;
-      showCrashModal();
-    }
-    if (race.phase === 'finished' && !race.finishShown && performance.now() - race.finishAt > 780) {
+    if (!race.finishShown && performance.now() - race.finishAt > 780) {
       race.finishShown = true;
       showFinishModal();
     }
@@ -862,6 +872,7 @@ function stepRace(dt) {
     processRaceEvents(consumeEvents(race.bike));
     race.accumulator -= FIXED_STEP;
     steps += 1;
+    if (race.phase !== 'racing') break;
   }
   state.gameView.update(dt, race.bike);
   updateHud();

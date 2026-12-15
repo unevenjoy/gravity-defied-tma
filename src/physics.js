@@ -192,7 +192,8 @@ function emit(bike, event) {
 
 export function stepBike(bike, dt, input = null) {
   if (input) setInput(bike, input);
-  if (!(dt > 0)) return bike;
+  if (!(dt > 0) || bike.crashed) return bike;
+
 
   bike._accumulator = Math.min(0.25, bike._accumulator + dt);
   let guard = 0;
@@ -236,6 +237,7 @@ export function stepBike(bike, dt, input = null) {
 
     if (bike.crashed) bike.crashTimer += ENGINE_TICK;
     if (bike.finished) bike.finishTimer += ENGINE_TICK;
+    if (bike.crashed || bike.finished) break;
   }
   return bike;
 }
