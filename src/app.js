@@ -607,6 +607,7 @@ function togglePause(force) {
     els.pauseProgress.textContent = `${Math.round(progress * 100)}%`;
     els.pauseSpeed.textContent = String(speedKmh(race.bike));
     openModal('modal-pause');
+    state.gameView.render(race.bike, { paused: true });
   } else {
     closeModal('modal-pause');
     race.accumulator = 0;
@@ -854,20 +855,43 @@ function stepRace(dt) {
   }
 }
 
+let lastFrameNow = 0;
+let frameAccumulator = 0;
+const FRAME_BUDGET = 1000 / 60 - 0.5;
+
 function frame(now) {
+  // Cap high-refresh phones at ~60 fps; the 2D canvas does not need 90-120
+  // full-screen paints per second. The accumulator avoids half-rate drops on
+  // 90 Hz screens.
+  if (!lastFrameNow) {
+    lastFrameNow = now;
+    requestAnimationFrame(frame);
+    return;
+  }
+  frameAccumulator += Math.min(100, Math.max(0, now - lastFrameNow));
+  lastFrameNow = now;
+  if (frameAccumulator < FRAME_BUDGET) {
+    requestAnimationFrame(frame);
+    return;
+  }
+  frameAccumulator = frameAccumulator > 100 ? 0 : frameAccumulator - FRAME_BUDGET;
+
   const race = state.race;
   if (race && !els.game.hidden) {
     const dt = Math.min(0.05, Math.max(0, (now - race.lastFrame) / 1000));
     race.lastFrame = now;
-    if (!race.paused) stepRace(dt);
-    if (race.paused) state.gameView.render(race.bike, { paused: true });
-    else if (race.phase !== 'countdown') state.gameView.render(race.bike);
-    else state.gameView.render(race.bike);
-    if (race.paused) audio.stopEngine();
+    if (!race.paused && !race.finishShown && !race.crashShown) {
+      stepRace(dt);
+      state.gameView.render(race.bike);
+    }
+    // Paused/finished/crashed frames are painted once; do not burn the canvas
+    // behind a modal that already covers it.
   } else if (state.screen === 'home' && state.hero) {
-    const dt = Math.min(0.05, Math.max(0, (now - (state.heroLast || now)) / 1000));
-    state.heroLast = now;
-    state.hero.render(dt);
+    const last = state.heroLast || now;
+    if (now - last >= 30) {
+      state.heroLast = now;
+      state.hero.render(Math.min(0.05, (now - last) / 1000));
+    }
   }
   requestAnimationFrame(frame);
 }
@@ -1091,6 +1115,7 @@ function setupUI() {
     if (state.race && !els.game.hidden) {
       state.gameView.resize();
       updateGameAnchor();
+      if (state.race.paused) state.gameView.render(state.race.bike, { paused: true });
     }
   });
   document.addEventListener('visibilitychange', () => {
@@ -1130,6 +1155,13 @@ async function boot() {
   state.user = getTelegramUser();
   updateProfileUI();
   setupUI();
+  store.onExternalUpdate = () => {
+    state.progress = store.get();
+    updateProfileUI();
+    if (!state.pack) return;
+    refreshHome();
+    if (state.screen === 'tracks') refreshTracks();
+  };
   state.progress = await store.load();
   setSound(state.progress.sound);
   updateClassicUi();

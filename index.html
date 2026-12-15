@@ -19,7 +19,8 @@
     <link rel="preload" href="./assets/fonts/oswald-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preload" href="./assets/levels.mrg" as="fetch" crossorigin="anonymous" />
+    <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
   <body>
     <div class="ambient" aria-hidden="true">
@@ -238,9 +239,9 @@
                 <button class="keypad-key" data-keypad-key="1" type="button" aria-label="1: газ и наклон назад"><b>1</b><span>газ + назад</span></button>
                 <button class="keypad-key" data-keypad-key="2" type="button" aria-label="2: газ"><b>2</b><span>газ</span></button>
                 <button class="keypad-key" data-keypad-key="3" type="button" aria-label="3: газ и наклон вперед"><b>3</b><span>газ + вперед</span></button>
-                <button class="keypad-key" data-keypad-key="4" type="button" aria-label="4: наклон вперед"><b>4</b><span>вперед</span></button>
+                <button class="keypad-key" data-keypad-key="4" type="button" aria-label="4: наклон назад"><b>4</b><span>назад</span></button>
                 <button class="keypad-key" data-keypad-key="5" type="button" aria-label="5: тормоз"><b>5</b><span>тормоз</span></button>
-                <button class="keypad-key" data-keypad-key="6" type="button" aria-label="6: наклон назад"><b>6</b><span>назад</span></button>
+                <button class="keypad-key" data-keypad-key="6" type="button" aria-label="6: наклон вперед"><b>6</b><span>вперед</span></button>
                 <button class="keypad-key" data-keypad-key="7" type="button" aria-label="7: тормоз и наклон назад"><b>7</b><span>тормоз + назад</span></button>
                 <button class="keypad-key keypad-key-off" type="button" disabled aria-label="8: не используется"><b>8</b><span>—</span></button>
                 <button class="keypad-key" data-keypad-key="9" type="button" aria-label="9: тормоз и наклон вперед"><b>9</b><span>тормоз + вперед</span></button>
@@ -352,9 +353,9 @@
                 <span><b>1</b><small>газ + назад</small></span>
                 <span><b>2</b><small>газ</small></span>
                 <span><b>3</b><small>газ + вперед</small></span>
-                <span><b>4</b><small>вперед</small></span>
+                <span><b>4</b><small>назад</small></span>
                 <span><b>5</b><small>тормоз</small></span>
-                <span><b>6</b><small>назад</small></span>
+                <span><b>6</b><small>вперед</small></span>
                 <span><b>7</b><small>тормоз + назад</small></span>
                 <span class="key-off"><b>8</b><small>—</small></span>
                 <span><b>9</b><small>тормоз + вперед</small></span>

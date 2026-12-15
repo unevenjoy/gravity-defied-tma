@@ -151,6 +151,21 @@ function drawSky(ctx, width, height, cameraX, time, options = {}) {
   }
 }
 
+const GAME_SKY_OPTIONS = { horizon: 0.64, moonX: 0.79, moonY: 0.17 };
+const HERO_SKY_OPTIONS = { horizon: 0.52, moonX: 0.8, moonY: 0.2, moonSize: 0.07 };
+
+/** The sky is static per viewport; keep it in a backbuffer instead of
+ * rebuilding gradients, the moon glow, stars and ridge paths every frame. */
+function makeSkyCache(width, height, dpr, options) {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * dpr));
+  canvas.height = Math.max(1, Math.round(height * dpr));
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawSky(ctx, width, height, 0, 0, options);
+  return canvas;
+}
+
 function visiblePoints(track, left, right) {
   const points = track.points;
   let lo = 0;
@@ -819,11 +834,12 @@ export class GameRenderer {
 
   resize() {
     const rect = this.canvas.getBoundingClientRect();
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.width = Math.max(1, rect.width);
     this.height = Math.max(1, rect.height);
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
+    this.skyCache = makeSkyCache(this.width, this.height, this.dpr, GAME_SKY_OPTIONS);
     const zoom = clamp(this.width / 215, 1.5, 2.3);
     this.camera.zoom = zoom;
     this.targetCamera.zoom = zoom;
@@ -937,7 +953,7 @@ export class GameRenderer {
       shakeY = (Math.random() - 0.5) * strength;
     }
 
-    drawSky(ctx, width, height, this.camera.x, this.time, { horizon: 0.64, moonX: 0.79, moonY: 0.17 });
+    ctx.drawImage(this.skyCache, 0, 0, width, height);
 
     ctx.save();
     ctx.translate(width / 2 + shakeX, height * (this.viewAnchor || 0.65) + shakeY);
@@ -1033,11 +1049,12 @@ export class HeroRenderer {
 
   resize() {
     const rect = this.canvas.getBoundingClientRect();
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.width = Math.max(1, rect.width);
     this.height = Math.max(1, rect.height);
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
+    this.skyCache = makeSkyCache(this.width, this.height, this.dpr, HERO_SKY_OPTIONS);
     this.buildPath();
   }
 
@@ -1072,12 +1089,7 @@ export class HeroRenderer {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    drawSky(ctx, width, height, this.time * 9, this.time, {
-      horizon: 0.52,
-      moonX: 0.8,
-      moonY: 0.2,
-      moonSize: 0.07,
-    });
+    ctx.drawImage(this.skyCache, 0, 0, width, height);
 
     // Atmospheric rings behind the route.
     ctx.save();

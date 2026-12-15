@@ -7,9 +7,9 @@ const CLASSIC_KEYS = {
   1: { gas: true, lean: -1 }, // gas + lean back
   2: { gas: true },
   3: { gas: true, lean: 1 }, // gas + lean forward
-  4: { lean: 1 }, // lean forward
+  4: { lean: -1 }, // lean back
   5: { brake: true },
-  6: { lean: -1 }, // lean back
+  6: { lean: 1 }, // lean forward
   7: { brake: true, lean: -1 }, // brake + lean back
   9: { brake: true, lean: 1 }, // brake + lean forward
 };

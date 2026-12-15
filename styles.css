@@ -2539,6 +2539,7 @@ kbd {
 /* On-screen classic phone keypad */
 .keypad-cluster {
   display: none;
+  width: 100%;
   flex-direction: column;
   align-items: center;
   gap: 6px;
@@ -2550,16 +2551,16 @@ kbd {
 }
 
 .keypad {
-  --keypad-key-size: clamp(46px, 14vw, 58px);
+  width: min(100%, 380px);
   display: grid;
-  grid-template-columns: repeat(3, var(--keypad-key-size));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
 .keypad-key {
-  width: var(--keypad-key-size);
-  height: var(--keypad-key-size);
-  padding: 3px 2px;
+  width: 100%;
+  height: clamp(46px, 6.4vh, 56px);
+  padding: 4px 3px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2585,7 +2586,7 @@ kbd {
 .keypad-key span {
   max-width: 100%;
   font-family: var(--display);
-  font-size: 6.7px;
+  font-size: 8px;
   line-height: 1.1;
   letter-spacing: 0.02em;
   text-align: center;
@@ -2627,14 +2628,16 @@ kbd {
 
 @media (max-height: 650px) {
   .keypad {
-    --keypad-key-size: 43px;
     gap: 4px;
+  }
+  .keypad-key {
+    height: 44px;
   }
   .keypad-key b {
     font-size: 18px;
   }
   .keypad-key span {
-    font-size: 6px;
+    font-size: 7px;
   }
   .keypad-cluster {
     gap: 4px;
@@ -2643,10 +2646,11 @@ kbd {
 
 @media (orientation: landscape) and (max-height: 540px) {
   .keypad {
-    --keypad-key-size: 38px;
+    width: 300px;
     gap: 4px;
   }
   .keypad-key {
+    height: 38px;
     border-radius: 9px;
   }
   .keypad-key b {

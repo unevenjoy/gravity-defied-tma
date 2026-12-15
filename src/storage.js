@@ -28,18 +28,31 @@ export class ProgressStore {
       this.local = defaultProgress();
     }
     this.ready = true;
-    const cloudRaw = await cloudGet(CLOUD_KEY);
-    if (cloudRaw) {
+    // CloudStorage / Worker are advisory. Read local progress immediately so
+    // the home screen and level pack are never blocked by a slow network.
+    this.loadCloud();
+    if (this.remoteEnabled && getInitData()) this.loadRemote();
+    return this.local;
+  }
+
+  notifyExternalUpdate() {
+    if (typeof this.onExternalUpdate === 'function') this.onExternalUpdate();
+  }
+
+  loadCloud() {
+    cloudGet(CLOUD_KEY).then((cloudRaw) => {
+      if (!cloudRaw) return;
       try {
         this.cloud = sanitizeProgress(JSON.parse(cloudRaw));
         this.local = mergeProgress(this.local, this.cloud);
         this.writeLocal();
+        this.notifyExternalUpdate();
+        this.queueCloudSave();
+        this.queueRemoteSave();
       } catch {
         this.cloud = null;
       }
-    }
-    if (this.remoteEnabled && getInitData()) await this.loadRemote();
-    return this.local;
+    }).catch(() => {});
   }
 
   async loadRemote() {
@@ -51,12 +64,14 @@ export class ProgressStore {
       if (remote?.progress) {
         this.local = mergeProgress(this.local, remote.progress);
         this.writeLocal();
+        this.notifyExternalUpdate();
       }
       this.remoteReady = true;
       this.remoteLastSync = Date.now();
       // Push the locally merged snapshot so offline laps made before this
       // sync are not lost on the server.
       this.queueRemoteSave(0);
+      this.queueCloudSave();
     } catch {
       this.remoteReady = false;
       this.remoteAuthReady = false;
