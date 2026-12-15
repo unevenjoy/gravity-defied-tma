@@ -2667,3 +2667,19 @@ kbd {
     justify-content: flex-end;
   }
 }
+
+/* Backdrop blur over a 60 fps canvas is expensive on mobile GPUs. Keep the
+   readability with the existing translucent fills and drop the blur there. */
+@media (pointer: coarse), (max-width: 900px) {
+  .league-tabs,
+  .hud-button,
+  .speed-chip,
+  .hud-toast,
+  .modal-scrim,
+  .app-toast,
+  .control-button,
+  .keypad-key {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
