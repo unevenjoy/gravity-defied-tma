@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#060a09" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Gravity Defied — неоновый триал в Telegram. 30 оригинальных трасс, четыре мотоцикла, гонка за рекордом."
+    />
+    <title>Gravity Defied — Trial Racing</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <link rel="preload" href="./assets/fonts/oswald-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true">
+      <div class="ambient-glow"></div>
+      <div class="ambient-grid"></div>
+      <div class="noise"></div>
+    </div>
+
+    <div class="app" id="app" data-screen="home">
+      <header class="topbar" id="topbar">
+        <button class="icon-button back-button" id="nav-back" type="button" aria-label="Назад" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" /></svg>
+        </button>
+        <a class="brand" href="#" id="brand" aria-label="Gravity Defied, на главную">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 34 24"><path d="M3 19h8l5-14h6l-5 14h10" /><circle cx="7" cy="19" r="4" /><circle cx="25" cy="19" r="4" /></svg>
+          </span>
+          <span class="brand-copy"><b>GD</b><span>trial racing</span></span>
+        </a>
+        <div class="topbar-right">
+          <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Звук">
+            <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>
+            <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="m16 9 5 6m0-6-5 6" /></svg>
+          </button>
+          <button class="profile-chip" id="profile-chip" type="button" aria-label="Профиль">
+            <span class="profile-avatar" id="profile-avatar">GD</span>
+            <span class="profile-name" id="profile-name">Гонщик</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="screens" id="screens">
+        <!-- HOME -->
+        <section class="screen screen-home is-active" id="screen-home" aria-label="Главная">
+          <div class="home-hero">
+            <div class="hero-copy">
+              <p class="eyebrow"><span class="live-dot"></span> 30 оригинальных трасс <span class="sep">/</span> 4 класса</p>
+              <h1 class="hero-logo" aria-label="Gravity Defied">
+                <span class="hero-logo-top">GRAVITY</span>
+                <span class="hero-logo-bottom">DEFIED</span>
+              </h1>
+              <p class="hero-sub">Держи баланс. Не отпускай газ.<br />Одна жизнь — один заезд.</p>
+            </div>
+            <div class="hero-stage">
+              <canvas id="hero-canvas" aria-hidden="true"></canvas>
+              <div class="hero-scan" aria-hidden="true"></div>
+            </div>
+            <div class="hero-fade" aria-hidden="true"></div>
+          </div>
+
+          <div class="home-content">
+            <section class="continue-card" id="continue-card" aria-labelledby="continue-label">
+              <div class="continue-head">
+                <span class="micro-label" id="continue-label">Продолжить кампанию</span>
+                <span class="continue-index" id="continue-index">EASY 01</span>
+              </div>
+              <div class="continue-main">
+                <div class="continue-info">
+                  <h2 id="continue-name">Intro</h2>
+                  <p id="continue-meta">100cc · 532 м · лучший заезд —</p>
+                </div>
+                <button class="round-play" id="continue-play" type="button" aria-label="Начать заезд">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg>
+                </button>
+              </div>
+              <div class="mini-route" id="continue-route" aria-hidden="true"></div>
+            </section>
+
+            <div class="primary-actions">
+              <button class="button button-primary" id="choose-track" type="button">
+                <span>Выбрать трассу</span>
+                <span class="button-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button class="button button-quiet" id="how-to-play" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.7 2.7 0 1 1 4.2 2.3c-.8.6-1.2 1.1-1.2 2.2M12 17.2v.1" /></svg>
+                Как играть
+              </button>
+            </div>
+
+            <section class="stats-strip" aria-label="Прогресс">
+              <div class="stat">
+                <b id="stat-finished">0<span>/30</span></b>
+                <span>трасс пройдено</span>
+              </div>
+              <div class="stat">
+                <b id="stat-records">0</b>
+                <span>личных рекордов</span>
+              </div>
+              <div class="stat">
+                <b id="stat-bike">100<span>cc</span></b>
+                <span>текущий класс</span>
+              </div>
+            </section>
+
+            <section class="garage" aria-labelledby="garage-title">
+              <div class="section-head">
+                <div>
+                  <p class="micro-label">Гараж</p>
+                  <h2 id="garage-title">Четыре характера</h2>
+                </div>
+                <span class="section-note" id="garage-note">2 / 4 открыто</span>
+              </div>
+              <div class="bike-rail" id="bike-rail"></div>
+            </section>
+
+            <footer class="home-footer">
+              <span class="footer-rule"></span>
+              <p>Неофициальная дань уважения Gravity Defied.<br />Оригинал — Codebrew Software, 2004.</p>
+            </footer>
+          </div>
+        </section>
+
+        <!-- TRACK SELECT -->
+        <section class="screen screen-tracks" id="screen-tracks" aria-label="Выбор трассы">
+          <div class="page-head">
+            <p class="eyebrow"><span class="live-dot"></span> Кампания</p>
+            <h1 class="page-title">Трассы<span class="title-dot">.</span></h1>
+            <p class="page-lede">Три лиги, тридцать профилей. Каждый холм помнит твою ошибку.</p>
+          </div>
+
+          <div class="league-tabs" id="league-tabs" role="tablist" aria-label="Лига"></div>
+
+          <div class="league-summary" id="league-summary">
+            <div class="league-copy">
+              <p class="micro-label" id="league-label">Легкая лига</p>
+              <h2 id="league-title">100cc · Enduro</h2>
+              <p id="league-text">Спокойные склоны, широкие приземления. Здесь учат не бояться газа.</p>
+            </div>
+            <div class="league-progress">
+              <div class="progress-ring" id="league-ring"><span id="league-percent">0%</span></div>
+              <span id="league-tracks">0 / 10</span>
+            </div>
+          </div>
+
+          <div class="track-list" id="track-list" role="tabpanel"></div>
+
+          <div class="pack-note">
+            <span class="pack-badge">.MRG</span>
+            <p>Используется оригинальный формат уровней Gravity Defied и распакованный архив <b>levels.mrg</b>.</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- GAME -->
+      <section class="game" id="game" aria-label="Заезд" hidden>
+        <canvas id="game-canvas"></canvas>
+        <div class="game-vignette" aria-hidden="true"></div>
+        <div class="game-shake" id="game-shake">
+          <div class="hud">
+            <div class="hud-top">
+              <button class="hud-button" id="game-pause" type="button" aria-label="Пауза">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" /></svg>
+              </button>
+              <div class="hud-title">
+                <span id="hud-league">EASY · 01</span>
+                <b id="hud-track-name">Intro</b>
+              </div>
+              <div class="hud-time-wrap">
+                <span class="hud-time" id="hud-time">0:00.00</span>
+                <span class="hud-best" id="hud-best">BEST —</span>
+              </div>
+            </div>
+
+            <div class="race-progress" id="race-progress">
+              <span class="race-progress-start"></span>
+              <span class="race-progress-fill" id="race-progress-fill"></span>
+              <span class="race-progress-dot" id="race-progress-dot"></span>
+              <span class="race-progress-finish"></span>
+            </div>
+
+            <div class="hud-mid">
+              <div class="speed-chip">
+                <b id="hud-speed">0</b><span>km/h</span>
+              </div>
+              <div class="air-chip" id="air-chip">
+                <span class="air-mark">AIR</span><b id="hud-air">0.0</b><span>s</span>
+              </div>
+            </div>
+
+            <div class="countdown" id="countdown" hidden>
+              <div class="countdown-ring"></div>
+              <div class="countdown-value" id="countdown-value">3</div>
+              <div class="countdown-label" id="countdown-label">ПОЕХАЛИ</div>
+            </div>
+
+            <div class="hud-toast" id="hud-toast" hidden></div>
+          </div>
+
+          <div class="controls" id="controls">
+            <div class="control-cluster lean-cluster">
+              <span class="cluster-label">НАКЛОН</span>
+              <div class="lean-buttons">
+                <button class="control-button lean-button" data-control="leanBack" type="button" aria-label="Наклонить назад">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a7 7 0 1 0 4 6" /><path d="m15 2 3 3-3 3" /></svg>
+                  <span>Назад</span>
+                </button>
+                <button class="control-button lean-button" data-control="leanForward" type="button" aria-label="Наклонить вперед">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a7 7 0 1 1-4 6" /><path d="m9 2-3 3 3 3" /></svg>
+                  <span>Вперед</span>
+                </button>
+              </div>
+            </div>
+            <div class="control-cluster drive-cluster">
+              <button class="control-button brake-button" data-control="brake" type="button" aria-label="Тормоз">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
+                <span>Тормоз</span>
+              </button>
+              <button class="control-button gas-button" data-control="throttle" type="button" aria-label="Газ">
+                <span class="gas-icon">⚡</span>
+                <b>ГАЗ</b>
+              </button>
+            </div>
+            <div class="keypad-cluster">
+              <span class="cluster-label">ЦИФРОВАЯ КЛАВИАТУРА</span>
+              <div class="keypad" id="keypad" role="group" aria-label="Управление цифровой клавиатурой">
+                <button class="keypad-key" data-keypad-key="1" type="button" aria-label="1: газ и наклон назад"><b>1</b><span>газ + назад</span></button>
+                <button class="keypad-key" data-keypad-key="2" type="button" aria-label="2: газ"><b>2</b><span>газ</span></button>
+                <button class="keypad-key" data-keypad-key="3" type="button" aria-label="3: газ и наклон вперед"><b>3</b><span>газ + вперед</span></button>
+                <button class="keypad-key" data-keypad-key="4" type="button" aria-label="4: наклон вперед"><b>4</b><span>вперед</span></button>
+                <button class="keypad-key" data-keypad-key="5" type="button" aria-label="5: тормоз"><b>5</b><span>тормоз</span></button>
+                <button class="keypad-key" data-keypad-key="6" type="button" aria-label="6: наклон назад"><b>6</b><span>назад</span></button>
+                <button class="keypad-key" data-keypad-key="7" type="button" aria-label="7: тормоз и наклон назад"><b>7</b><span>тормоз + назад</span></button>
+                <button class="keypad-key keypad-key-off" type="button" disabled aria-label="8: не используется"><b>8</b><span>—</span></button>
+                <button class="keypad-key" data-keypad-key="9" type="button" aria-label="9: тормоз и наклон вперед"><b>9</b><span>тормоз + вперед</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="keyboard-hint" id="keyboard-hint">
+            <span><kbd>←</kbd><kbd>→</kbd> наклон</span>
+            <span><kbd>↑</kbd> газ</span>
+            <span><kbd>↓</kbd> тормоз</span>
+            <span id="keyboard-hint-classic"><kbd>1</kbd>–<kbd>9</kbd> классика</span>
+            <span><kbd>Esc</kbd> пауза</span>
+          </div>
+        </div>
+
+        <div class="game-flash" id="game-flash" aria-hidden="true"></div>
+
+        <!-- Modals -->
+        <div class="modal-scrim" id="modal-pause" hidden>
+          <div class="modal panel pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+            <div class="modal-topline"><span class="micro-label">Заезд на паузе</span><span class="modal-code" id="pause-code">EASY 01</span></div>
+            <h2 id="pause-title">Вдох.<br />Выдох.</h2>
+            <p class="modal-text" id="pause-track">Intro · 100cc</p>
+            <div class="pause-stats">
+              <div><b id="pause-time">0:00.00</b><span>время</span></div>
+              <div><b id="pause-progress">0%</b><span>дистанция</span></div>
+              <div><b id="pause-speed">0</b><span>km/h</span></div>
+            </div>
+            <button class="button button-primary" id="pause-resume" type="button">Продолжить</button>
+            <div class="modal-actions">
+              <button class="button button-quiet" id="pause-restart" type="button">Заново</button>
+              <button class="button button-quiet" id="pause-exit" type="button">Выйти</button>
+            </div>
+            <button class="scheme-row" data-classic-toggle type="button" aria-pressed="true">
+              <span class="scheme-copy"><b>Цифровая клавиатура</b><small>2 газ · 5 тормоз · 1/3/7/9 комбо</small></span>
+              <span class="switch" aria-hidden="true"><i></i></span>
+            </button>
+            <button class="text-button" id="pause-help" type="button">Управление и советы</button>
+          </div>
+        </div>
+
+        <div class="modal-scrim" id="modal-finish" hidden>
+          <div class="modal panel finish-panel" role="dialog" aria-modal="true" aria-labelledby="finish-title">
+            <div class="finish-burst" aria-hidden="true"></div>
+            <div class="modal-topline">
+              <span class="micro-label" id="finish-eyebrow">Финиш</span>
+              <span class="record-chip" id="finish-record" hidden>ЛИЧНЫЙ РЕКОРД</span>
+            </div>
+            <h2 id="finish-title">Чисто.</h2>
+            <p class="finish-track" id="finish-track">EASY 01 · Intro</p>
+            <div class="finish-time" id="finish-time">0:00.00</div>
+            <div class="finish-delta" id="finish-delta">Первый заезд на этой трассе</div>
+            <div class="finish-stats">
+              <div><b id="finish-top">0</b><span>Vmax, km/h</span></div>
+              <div><b id="finish-air">0.0</b><span>в воздухе, с</span></div>
+              <div><b id="finish-dist">0</b><span>метров</span></div>
+            </div>
+            <button class="button button-primary" id="finish-next" type="button">Следующая трасса</button>
+            <div class="modal-actions">
+              <button class="button button-quiet" id="finish-replay" type="button">Ещё раз</button>
+              <button class="button button-quiet" id="finish-share" type="button">Поделиться</button>
+            </div>
+            <button class="text-button" id="finish-tracks" type="button">К списку трасс</button>
+          </div>
+        </div>
+
+        <div class="modal-scrim" id="modal-crash" hidden>
+          <div class="modal panel crash-panel" role="dialog" aria-modal="true" aria-labelledby="crash-title">
+            <div class="crash-mark" aria-hidden="true">×</div>
+            <div class="modal-topline"><span class="micro-label">Заезд окончен</span><span class="modal-code" id="crash-code">EASY 01</span></div>
+            <h2 id="crash-title">Падение.</h2>
+            <p class="modal-text" id="crash-tip">На крутом подъеме держи газ и отклоняйся назад — переднее колесо должно пройти вершину.</p>
+            <div class="crash-stats">
+              <div><b id="crash-progress">0%</b><span>дистанция</span></div>
+              <div><b id="crash-time">0:00.00</b><span>в заезде</span></div>
+            </div>
+            <button class="button button-primary" id="crash-retry" type="button">Ещё попытка</button>
+            <div class="modal-actions">
+              <button class="button button-quiet" id="crash-tracks" type="button">К трассам</button>
+              <button class="button button-quiet" id="crash-home" type="button">На главную</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+        <div class="modal-scrim" id="modal-help" hidden>
+          <div class="modal panel help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title">
+            <div class="modal-topline"><span class="micro-label">Школа триала</span><button class="icon-button close-modal" data-close="modal-help" type="button" aria-label="Закрыть">×</button></div>
+            <h2 id="help-title">Три правила.</h2>
+            <div class="help-list">
+              <article>
+                <span class="help-num">01</span>
+                <div><b>Газ — это скорость.</b><p>Нажми и держи <span class="accent">ГАЗ</span>, чтобы заднее колесо цеплялось за грунт. На подъемах не отпускай.</p></div>
+              </article>
+              <article>
+                <span class="help-num">02</span>
+                <div><b>Наклон — это жизнь.</b><p><span class="accent">Назад</span> поднимает переднее колесо, <span class="accent">вперед</span> опускает его и помогает на спусках.</p></div>
+              </article>
+              <article>
+                <span class="help-num">03</span>
+                <div><b>Голова — не для асфальта.</b><p>Если шлем коснется земли, заезд закончен. В воздухе наклон крутит байк — используй это для приземления.</p></div>
+              </article>
+            </div>
+            <div class="key-panel">
+              <div class="key-panel-head"><span class="micro-label">Цифровая клавиатура</span><span class="micro-label">phone · numpad</span></div>
+              <div class="key-grid" aria-label="Классическая раскладка цифровой клавиатуры">
+                <span><b>1</b><small>газ + назад</small></span>
+                <span><b>2</b><small>газ</small></span>
+                <span><b>3</b><small>газ + вперед</small></span>
+                <span><b>4</b><small>вперед</small></span>
+                <span><b>5</b><small>тормоз</small></span>
+                <span><b>6</b><small>назад</small></span>
+                <span><b>7</b><small>тормоз + назад</small></span>
+                <span class="key-off"><b>8</b><small>—</small></span>
+                <span><b>9</b><small>тормоз + вперед</small></span>
+              </div>
+              <p class="key-note">На смартфоне эти кнопки появляются внизу экрана. На компьютере работают цифры, NumPad, стрелки и WASD.</p>
+              <div class="pc-keys">
+                <span><kbd>↑</kbd><kbd>W</kbd> газ</span>
+                <span><kbd>↓</kbd><kbd>S</kbd> тормоз</span>
+                <span><kbd>←</kbd><kbd>A</kbd> / <kbd>→</kbd><kbd>D</kbd> наклон</span>
+              </div>
+            </div>
+            <button class="scheme-row" data-classic-toggle type="button" aria-pressed="true">
+              <span class="scheme-copy"><b>Цифровая клавиатура</b><small>экранные 1–9 и клавиши клавиатуры</small></span>
+              <span class="switch" aria-hidden="true"><i></i></span>
+            </button>
+            <button class="button button-primary" id="help-close" type="button">Понятно</button>
+          </div>
+        </div>
+
+        <div class="modal-scrim" id="modal-profile" hidden>
+          <div class="modal panel profile-panel" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+            <div class="modal-topline"><span class="micro-label">Пилот</span><button class="icon-button close-modal" data-close="modal-profile" type="button" aria-label="Закрыть">×</button></div>
+            <div class="profile-hero">
+              <span class="profile-avatar big" id="profile-big-avatar">GD</span>
+              <div><h2 id="profile-title">Гонщик</h2><p id="profile-handle">Telegram pilot</p></div>
+            </div>
+            <div class="profile-grid">
+              <div><b id="profile-finished">0</b><span>трасс</span></div>
+              <div><b id="profile-records">0</b><span>рекордов</span></div>
+              <div><b id="profile-percent">0%</b><span>кампании</span></div>
+            </div>
+            <p class="profile-note" id="profile-sync-note">Прогресс сохраняется в этом браузере.</p>
+            <button class="button button-primary" id="profile-close" type="button">Закрыть</button>
+          </div>
+        </div>
+
+      <div class="app-toast" id="app-toast" hidden></div>
+
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

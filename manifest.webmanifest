@@ -1,0 +1,16 @@
+{
+  "name": "Gravity Defied — Trial Racing",
+  "short_name": "Gravity Defied",
+  "description": "Неоновая реплика Gravity Defied: 30 оригинальных трасс и четыре мотоцикла.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#050807",
+  "theme_color": "#050807",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

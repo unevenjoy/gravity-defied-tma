@@ -1,0 +1,4 @@
+# Local only: copy to worker/.dev.vars. Never commit the real token.
+DEV_MODE=1
+# For real Telegram initData validation:
+# BOT_TOKEN=123456:replace-me

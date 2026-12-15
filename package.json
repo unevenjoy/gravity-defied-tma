@@ -1,0 +1,26 @@
+{
+  "name": "gravity-defied-tma",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Gravity Defied — Telegram Mini App trial racing replica with 30 original tracks",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "test": "node --test",
+    "worker:login": "node scripts/wrangler.mjs login",
+    "worker:dev": "node scripts/wrangler.mjs dev --config worker/wrangler.jsonc --local --port 8787",
+    "worker:migrate:local": "node scripts/wrangler.mjs d1 migrations apply gravity-defied-progress --config worker/wrangler.jsonc --local",
+    "worker:migrate:remote": "node scripts/wrangler.mjs d1 migrations apply gravity-defied-progress --config worker/wrangler.jsonc --remote",
+    "worker:deploy": "node scripts/wrangler.mjs deploy --config worker/wrangler.jsonc",
+    "worker:secret": "node scripts/wrangler.mjs secret put BOT_TOKEN --config worker/wrangler.jsonc",
+    "worker:tail": "node scripts/wrangler.mjs tail gravity-defied-api --config worker/wrangler.jsonc",
+    "deploy:pages": "gh workflow run pages.yml --ref main"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
