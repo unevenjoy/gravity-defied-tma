@@ -11,7 +11,10 @@ import {
   haptics,
   shareResult,
   isTelegram,
+  getInitData,
 } from './telegram.js';
+
+const SHARE_BOT_URL = 'https://t.me/gdtrtma_bot';
 
 const LEAGUES = [
   {
@@ -502,7 +505,7 @@ function socialShare() {
   const track = race.track;
   const time = formatTime(race.result.time);
   const text = `Прошёл «${track.name}» за ${time} в Gravity Defied. 30 оригинальных трасс в Telegram.`;
-  const url = `${location.origin}${location.pathname}`;
+  const url = isTelegram || getInitData() ? SHARE_BOT_URL : `${location.origin}${location.pathname}`;
   haptics.tap();
   shareResult(text, url);
 }

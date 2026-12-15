@@ -94,6 +94,8 @@ cloudflared tunnel --url http://127.0.0.1:4173
 
 Полученный `https://...` укажи в BotFather.
 
+В Telegram кнопка «Поделиться» ведёт на бота [@gdtrtma_bot](https://t.me/gdtrtma_bot); в обычном браузере — на GitHub Pages.
+
 ### GitHub Pages
 
 Сайт публикуется GitHub Actions из ветки `main`:
