@@ -25,3 +25,32 @@ test('defaults enable the on-screen keypad and sanitize invalid values', () => {
   assert.equal(progress.classicKeys, defaultProgress().classicKeys);
   assert.equal(progress.sound, false);
 });
+
+test('bike-scoped records merge separately from the legacy class', () => {
+  const merged = mergeProgress(
+    {
+      version: PROGRESS_VERSION,
+      best: { 'l0-t0': 8000 },
+      bikeBest: { b100: { 'l0-t0': 7900 }, b175: { 'l0-t1': 10000 } },
+    },
+    {
+      version: PROGRESS_VERSION,
+      best: { 'l0-t0': 7800 },
+      bikeBest: { b100: { 'l0-t0': 7600 }, b220: { 'l0-t2': 9000 } },
+    },
+  );
+  assert.deepEqual(merged.best, { 'l0-t0': 7800 });
+  assert.deepEqual(merged.bikeBest, {
+    b100: { 'l0-t0': 7600 },
+    b175: { 'l0-t1': 10000 },
+    b220: { 'l0-t2': 9000 },
+  });
+});
+
+test('unknown bike ids are dropped and old clients without bikeBest stay valid', () => {
+  const oldClient = sanitizeProgress({ version: PROGRESS_VERSION, best: { 'l0-t0': 8123 } });
+  assert.deepEqual(oldClient.best, { 'l0-t0': 8123 });
+  assert.deepEqual(oldClient.bikeBest, {});
+  const mixed = sanitizeProgress({ version: PROGRESS_VERSION, bikeBest: { b100: { a: 1200 }, 'not-a-bike': { a: 1 } } });
+  assert.deepEqual(mixed.bikeBest, { b100: { a: 1200 } });
+});

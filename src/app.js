@@ -256,8 +256,20 @@ function getDoneCount(leagueIndex) {
   return state.pack.leagues[leagueIndex].tracks.filter((track) => state.progress.finished[track.id]).length;
 }
 
-function getBest(track) {
+function getLegacyBest(track) {
   return state.progress.best[track.id] || null;
+}
+
+function getBikeBest(track, bikeId) {
+  return state.progress.bikeBest?.[bikeId]?.[track.id] || null;
+}
+
+function getBest(track) {
+  let best = getLegacyBest(track) ?? Infinity;
+  for (const times of Object.values(state.progress.bikeBest || {})) {
+    if (times[track.id]) best = Math.min(best, times[track.id]);
+  }
+  return Number.isFinite(best) ? best : null;
 }
 
 function completedCount() {
@@ -266,8 +278,14 @@ function completedCount() {
 }
 
 function recordCount() {
-  if (!state.pack) return Object.keys(state.progress.best).length;
-  return state.pack.tracks.filter((track) => state.progress.best[track.id]).length;
+  if (!state.pack) {
+    const ids = new Set(Object.keys(state.progress.best));
+    for (const times of Object.values(state.progress.bikeBest || {})) {
+      for (const id of Object.keys(times)) ids.add(id);
+    }
+    return ids.size;
+  }
+  return state.pack.tracks.filter((track) => getBest(track)).length;
 }
 
 function sparkline(track, width = 320, height = 31, options = {}) {
@@ -524,7 +542,7 @@ function updateHud(force = false) {
   els.hudAir.textContent = bike.airTime.toFixed(1);
   const airborne = !bike.onGround && bike.airTime > 0.22 && !bike.crashed;
   els.airChip.classList.toggle('is-active', airborne);
-  const best = getBest(track);
+  const best = getBikeBest(track, bike.spec.id);
   const bestText = best ? `BEST ${formatTime(best)}` : 'BEST —';
   if (bestText !== els.hudBest.textContent) els.hudBest.textContent = bestText;
 }
@@ -574,7 +592,8 @@ function startRace(track) {
     : `${league.label} · ${pad(track.number)}`;
   els.hudTrackName.textContent = track.name;
   els.hudTime.textContent = '0:00.00';
-  els.hudBest.textContent = getBest(track) ? `BEST ${formatTime(getBest(track))}` : 'BEST —';
+  const initialBest = getBikeBest(track, bike.spec.id);
+  els.hudBest.textContent = initialBest ? `BEST ${formatTime(initialBest)}` : 'BEST —';
   els.hudSpeed.textContent = '0';
   els.hudAir.textContent = '0.0';
   els.raceProgressFill.style.width = '0%';
@@ -661,15 +680,16 @@ function finishRace() {
   if (!race || race.result) return;
   const track = race.track;
   const timeMs = Math.max(1, Math.round(race.bike.elapsed * 1000));
-  const record = store.recordFinish(track.id, timeMs);
+  const record = store.recordFinish(track.id, timeMs, race.bikeSpec.id);
   state.progress = store.get();
   race.result = { ...record, track };
   race.phase = 'finished';
   audio.stopEngine();
   audio.finish();
   haptics.success();
-  els.hudBest.textContent = `BEST ${formatTime(record.time)}`;
-  els.finishTrack.textContent = `${leagueForTrack(track).label} ${pad(track.number)} · ${track.name}`;
+  const bikeBest = getBikeBest(track, race.bikeSpec.id);
+  els.hudBest.textContent = bikeBest ? `BEST ${formatTime(bikeBest)}` : 'BEST —';
+  els.finishTrack.textContent = `${leagueForTrack(track).label} ${pad(track.number)} · ${track.name} · ${race.bikeSpec.cc}cc`;
   els.finishTime.textContent = formatTime(record.time);
   els.finishRecord.hidden = !record.isRecord;
   els.finishEyebrow.textContent = record.isRecord ? (record.previous ? 'Новый рекорд' : 'Первый финиш') : 'Финиш';
@@ -680,7 +700,7 @@ function finishRace() {
       ? `Лучше на ${Math.abs(delta).toFixed(2)} с`
       : `До рекорда ${delta.toFixed(2)} с`;
   } else {
-    els.finishDelta.textContent = 'Первый заезд на этой трассе';
+    els.finishDelta.textContent = 'Первый заезд на этом байке';
   }
   els.finishTop.textContent = String(speedKmh({ ...race.bike, vx: race.bike.topSpeed, vy: 0 }));
   els.finishAir.textContent = race.bike.airTime.toFixed(1);

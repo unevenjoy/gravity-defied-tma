@@ -1,5 +1,5 @@
 import { cloudGet, cloudSet, getInitData } from './telegram.js';
-import { PROGRESS_VERSION, defaultProgress, sanitizeProgress, mergeProgress } from './progress.js';
+import { PROGRESS_VERSION, defaultProgress, sanitizeProgress, mergeProgress, BIKE_IDS, LEGACY_BIKE } from './progress.js';
 import { PROGRESS_API_URL } from './config.js';
 import { probeProgressApi, fetchProgress, pushProgress } from './cloud-sync.js';
 
@@ -91,18 +91,29 @@ export class ProgressStore {
     return this.local;
   }
 
-  recordFinish(trackId, timeMs) {
+  recordFinish(trackId, timeMs, bikeId = LEGACY_BIKE) {
     const ms = Math.max(1, Math.round(timeMs));
-    const previous = this.local.best[trackId];
+    const scope = BIKE_IDS.includes(bikeId) ? bikeId : LEGACY_BIKE;
+    const scopeBest = scope === LEGACY_BIKE ? this.local.best : (this.local.bikeBest?.[scope] || {});
+    const previous = scopeBest[trackId];
     const isRecord = !previous || ms < previous;
     this.update((progress) => {
       progress.finished = { ...progress.finished, [trackId]: true };
       progress.plays += 1;
       progress.lastTrack = trackId;
-      if (isRecord) progress.best = { ...progress.best, [trackId]: ms };
+      if (isRecord) {
+        if (scope === LEGACY_BIKE) {
+          progress.best = { ...progress.best, [trackId]: ms };
+        } else {
+          progress.bikeBest = {
+            ...progress.bikeBest,
+            [scope]: { ...(progress.bikeBest?.[scope] || {}), [trackId]: ms },
+          };
+        }
+      }
       return progress;
     });
-    return { isRecord, previous: previous ?? null, time: ms };
+    return { isRecord, previous: previous ?? null, time: ms, bikeId: scope };
   }
 
   setLastTrack(trackId) {
