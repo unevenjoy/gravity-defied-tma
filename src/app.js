@@ -531,6 +531,10 @@ function updateHud(force = false) {
 
 function startRace(track) {
   if (!track) return;
+  if (state.race) {
+    clearTimeout(state.race.finishModalTimer);
+    clearTimeout(state.race.crashModalTimer);
+  }
   pressedPointers.clear();
   pressedKeypad.clear();
   keyboardKeys.clear();
@@ -635,6 +639,8 @@ function exitRace(target = 'tracks') {
   keyboardKeys.clear();
   refreshControlClasses();
   if (state.race) {
+    clearTimeout(state.race.finishModalTimer);
+    clearTimeout(state.race.crashModalTimer);
     state.race.phase = 'exited';
     state.race = null;
   }
@@ -682,6 +688,12 @@ function finishRace() {
   const next = nextTrackAfter(track);
   els.finishNext.textContent = next ? 'Следующая трасса' : 'К списку трасс';
   els.finishNext.dataset.next = next?.id || '';
+  clearTimeout(race.finishModalTimer);
+  race.finishModalTimer = setTimeout(() => {
+    if (state.race !== race || race.phase !== 'finished' || race.finishShown) return;
+    race.finishShown = true;
+    showFinishModal();
+  }, 780);
   refreshHome();
   refreshTracks();
 }
@@ -704,6 +716,12 @@ function crashRace() {
   els.crashProgress.textContent = `${Math.round(progress * 100)}%`;
   els.crashTime.textContent = formatTime(race.bike.elapsed * 1000);
   els.crashTip.textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+  clearTimeout(race.crashModalTimer);
+  race.crashModalTimer = setTimeout(() => {
+    if (state.race !== race || race.phase !== 'crashed' || race.crashShown) return;
+    race.crashShown = true;
+    showCrashModal();
+  }, 1050);
 }
 
 function showCrashModal() {
