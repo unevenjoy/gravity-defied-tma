@@ -5,6 +5,7 @@ import { ProgressStore } from './storage.js';
 import { defaultProgress } from './progress.js';
 import { GameAudio } from './audio.js';
 import { mapKeyboardInput, mapKeypadInput, isClassicKeyCode } from './input.js';
+import { CHANNEL, FEATURES } from './config.js';
 import {
   initTelegram,
   getTelegramUser,
@@ -332,12 +333,17 @@ function updateProfileUI() {
       ? 'Telegram pilot'
       : 'Локальный профиль';
   if (els.profileSyncNote) {
+    const channelNote = CHANNEL === 'testflight1'
+      ? 'TESTFLIGHT 1 · API/DB. '
+      : CHANNEL === 'testflight2'
+        ? 'TESTFLIGHT 2 · UI. '
+        : '';
     if (store.remoteAuthReady) {
-      els.profileSyncNote.textContent = 'Прогресс: этот браузер, Telegram CloudStorage и Cloudflare D1.';
+      els.profileSyncNote.textContent = `${channelNote}Прогресс: этот браузер, Telegram CloudStorage и Cloudflare D1.`;
     } else if (isTelegram) {
-      els.profileSyncNote.textContent = 'Прогресс: этот браузер и Telegram CloudStorage. D1-синхронизация ждёт привязки бота.';
+      els.profileSyncNote.textContent = `${channelNote}Прогресс: этот браузер и Telegram CloudStorage. D1-синхронизация ждёт привязки бота.`;
     } else {
-      els.profileSyncNote.textContent = 'Прогресс сохраняется в этом браузере (localStorage).';
+      els.profileSyncNote.textContent = `${channelNote}Прогресс сохраняется в этом браузере (localStorage).`;
     }
   }
 }
@@ -726,6 +732,7 @@ function showFinishModal() {
 function crashRace() {
   const race = state.race;
   if (!race || race.phase === 'crashed') return;
+  if (FEATURES.finishWinsAfterCrash && (race.phase === 'finished' || race.result)) return;
   race.phase = 'crashed';
   race.crashAt = performance.now();
   audio.stopEngine();
@@ -838,6 +845,10 @@ function processRaceEvents(events) {
       finishRace();
       state.race.finishAt = performance.now();
     } else if (event.type === 'crash' && state.race.phase !== 'crashed') {
+      // UI candidate: crossing the finish line is final. Keep the ragdoll
+      // visual (addEvents above), but do not replace the finish screen with
+      // a crash screen or error haptic.
+      if (FEATURES.finishWinsAfterCrash && state.race.phase === 'finished') continue;
       crashRace();
     }
   }
@@ -1203,6 +1214,10 @@ function closeHelp() {
 }
 
 async function boot() {
+  appEl.dataset.channel = CHANNEL;
+  if (CHANNEL !== 'production') {
+    document.title = `Gravity Defied — ${CHANNEL === 'testflight1' ? 'Testflight 1' : 'Testflight 2'}`;
+  }
   initTelegram();
   state.user = getTelegramUser();
   updateProfileUI();
@@ -1242,6 +1257,11 @@ async function boot() {
     window.__GD_DEBUG__ = {
       state,
       store,
+      channel: CHANNEL,
+      features: FEATURES,
+      finishRace,
+      crashRace,
+      processRaceEvents,
       startRace,
       exitRace,
       togglePause,

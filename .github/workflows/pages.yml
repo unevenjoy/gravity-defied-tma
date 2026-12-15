@@ -26,8 +26,15 @@ jobs:
       - name: Prepare static site
         run: |
           rm -rf _site
-          mkdir -p _site
-          cp -R index.html styles.css src assets icon.svg manifest.webmanifest .nojekyll docs LICENSE LICENSES NOTICE.md README.md _site/
+          copy_site() {
+            mkdir -p "$1"
+            cp -R index.html styles.css src assets icon.svg manifest.webmanifest .nojekyll docs LICENSE LICENSES NOTICE.md README.md "$1/"
+          }
+          # Production root plus two isolated channels. The runtime config picks
+          # the API URL and UI feature flags from the path (/testflight1/, /testflight2/).
+          copy_site _site
+          copy_site _site/testflight1
+          copy_site _site/testflight2
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact

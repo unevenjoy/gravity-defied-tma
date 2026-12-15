@@ -111,12 +111,30 @@ export default {
     const origin = request.headers.get('Origin');
     const cors = corsHeaders(env, origin);
     const url = new URL(request.url);
+
+    // Isolated testflight1 API/DB. The workers.dev subdomain endpoint for new
+    // Workers is currently rejecting enablement (Cloudflare 10013), so route
+    // the separate Worker through a service binding on this stable host.
+    if (url.pathname === '/testflight1' || url.pathname.startsWith('/testflight1/')) {
+      if (!env.TESTFLIGHT1_API) return json({ code: 'testflight1_unconfigured' }, 503, cors);
+      const user = await userFromRequest(request, env);
+      const target = new URL(request.url);
+      target.pathname = url.pathname.slice('/testflight1'.length) || '/';
+      const forwarded = new Request(target, request);
+      forwarded.headers.delete('x-gd-trusted-user-id');
+      forwarded.headers.delete('x-gd-trusted-user-name');
+      if (user) {
+        forwarded.headers.set('x-gd-trusted-user-id', user.id);
+        forwarded.headers.set('x-gd-trusted-user-name', encodeURIComponent(user.name));
+      }
+      return env.TESTFLIGHT1_API.fetch(forwarded);
+    }
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/api/health' && request.method === 'GET') {
       return json({
         ok: true,
         service: 'gravity-defied-progress',
-        authReady: Boolean(env.BOT_TOKEN || env.DEV_MODE === '1'),
+        authReady: Boolean(env.BOT_TOKEN || env.DEV_MODE === '1' || env.TRUST_GATEWAY_AUTH === '1'),
       }, 200, cors);
     }
     if (url.pathname === '/api/leaderboard' && request.method === 'GET') {

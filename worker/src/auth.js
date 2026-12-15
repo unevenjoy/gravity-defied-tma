@@ -74,6 +74,19 @@ export async function userFromRequest(request, env) {
     };
   }
 
+  // testflight1 is reached through the main Worker's service-binding gateway.
+  // The gateway validates the normal Telegram initData with the main bot
+  // token and attaches these headers after stripping any client-supplied copy.
+  if (env.TRUST_GATEWAY_AUTH === '1') {
+    const trustedId = request.headers.get('x-gd-trusted-user-id');
+    if (trustedId) {
+      return {
+        id: trustedId,
+        name: cleanName(decodeHeader(request.headers.get('x-gd-trusted-user-name'))),
+      };
+    }
+  }
+
   if (env.DEV_MODE === '1') {
     const rawId = String(request.headers.get('x-gd-dev-id') || '').replace(/[^a-zA-Z0-9_-]/g, '');
     if (!rawId) return null;

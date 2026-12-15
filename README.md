@@ -110,6 +110,21 @@ npm run deploy:pages        # gh workflow run pages.yml --ref main
 
 Если репозиторий форкнут, поменяй `PROGRESS_API_URL` в `src/config.js` и `ALLOWED_ORIGINS` в `worker/wrangler.jsonc`.
 
+### Testflight-каналы
+
+Один статический бандл публикуется в трёх путях; канал определяется по URL в `src/config.js`:
+
+| Канал | URL | API / БД | Назначение |
+| --- | --- | --- | --- |
+| production | https://unevenjoy.github.io/gravity-defied-tma/ | основной Worker + основная D1 | стабильная версия |
+| testflight1 | https://unevenjoy.github.io/gravity-defied-tma/testflight1/ | отдельный Worker `gravity-defied-api-testflight1` + D1 `gravity-defied-progress-testflight1` | ломающие изменения API и миграций БД |
+| testflight2 | https://unevenjoy.github.io/gravity-defied-tma/testflight2/ | основной Worker + основная D1 | обкатка UI-изменений |
+
+- `testflight1` имеет свою D1 и свой Worker-скрипт. Чтобы будущие ломающие изменения API не задевали production, деплой туда делается отдельно: `npm run worker:testflight1:deploy`; production Worker при этом не передеплоивается.
+- Публичный `workers.dev`-субдомен для нового Worker Cloudflare сейчас не включает (ошибка 10013), поэтому testflight1 API доступен через сервис-бинтинг основного Worker по базе `https://gravity-defied-api.unevenjoy.workers.dev/testflight1` (например, `/testflight1/api/progress`). Это всё равно отдельный Worker и отдельная D1; основной Worker только валидирует `initData` и проксирует запрос. При публичном доступе заголовок доверия всегда перезаписывается gateway.
+- `testflight2` использует основную D1, чтобы проверять только интерфейс. Первый кандидат: если байк пересёк финиш, последующее падение не должно показывать экран падения — остаётся экран финиша и записанный рекорд. Флаг `finishWinsAfterCrash` включается только на пути `/testflight2/`; production пока сохраняет старое поведение.
+- Чтобы получить Telegram `initData` на testflight-канале, добавь его URL как отдельное Mini App у бота (BotFather `/newapp`, short name например `tf1` / `tf2`) или используй отдельного тестового бота. Обычная ссылка, открытая в браузере Telegram, Mini App не считается.
+
 ### Прогресс: Cloudflare Worker + D1
 
 API уже развёрнут: **https://gravity-defied-api.unevenjoy.workers.dev**
