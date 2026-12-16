@@ -9,8 +9,3 @@ export const IS_TESTFLIGHT = CHANNEL !== 'production';
 export const PROGRESS_API_URL = CHANNEL === 'testflight1'
   ? 'https://gravity-defied-api.unevenjoy.workers.dev/testflight1'
   : 'https://gravity-defied-api.unevenjoy.workers.dev';
-export const FEATURES = Object.freeze({
-  // testflight2: a finish is final; a fall after crossing the line must not
-  // replace the finish screen. Production keeps the old behaviour for now.
-  finishWinsAfterCrash: CHANNEL === 'testflight2',
-});

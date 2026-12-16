@@ -5,7 +5,7 @@ import { ProgressStore } from './storage.js';
 import { defaultProgress } from './progress.js';
 import { GameAudio } from './audio.js';
 import { mapKeyboardInput, mapKeypadInput, isClassicKeyCode } from './input.js';
-import { CHANNEL, FEATURES } from './config.js';
+import { CHANNEL } from './config.js';
 import {
   initTelegram,
   getTelegramUser,
@@ -732,7 +732,8 @@ function showFinishModal() {
 function crashRace() {
   const race = state.race;
   if (!race || race.phase === 'crashed') return;
-  if (FEATURES.finishWinsAfterCrash && (race.phase === 'finished' || race.result)) return;
+  // A finish is final: a post-finish fall must not replace the finish result.
+  if (race.phase === 'finished' || race.result) return;
   race.phase = 'crashed';
   race.crashAt = performance.now();
   audio.stopEngine();
@@ -844,11 +845,9 @@ function processRaceEvents(events) {
     if (event.type === 'finish' && !state.race.result) {
       finishRace();
       state.race.finishAt = performance.now();
-    } else if (event.type === 'crash' && state.race.phase !== 'crashed') {
-      // UI candidate: crossing the finish line is final. Keep the ragdoll
-      // visual (addEvents above), but do not replace the finish screen with
-      // a crash screen or error haptic.
-      if (FEATURES.finishWinsAfterCrash && state.race.phase === 'finished') continue;
+    } else if (event.type === 'crash' && state.race.phase === 'racing') {
+      // Crossing the finish line is final. addEvents above still draws the
+      // ragdoll, but the finish screen and its record win over a late crash.
       crashRace();
     }
   }
@@ -1258,7 +1257,6 @@ async function boot() {
       state,
       store,
       channel: CHANNEL,
-      features: FEATURES,
       finishRace,
       crashRace,
       processRaceEvents,
