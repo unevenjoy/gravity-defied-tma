@@ -5,6 +5,11 @@
 [![Открыть игру](https://img.shields.io/badge/play-Gravity%20Defied-c8ff49?style=for-the-badge)](#быстрый-старт)
 [![Telegram Mini App](https://img.shields.io/badge/Telegram-Mini%20App-26A5E4?style=for-the-badge)](https://core.telegram.org/bots/webapps)
 
+
+![Обложка Gravity Defied 640×360](assets/tma-cover-640x360.png)
+
+Обложка Telegram Mini App: [`assets/tma-cover-640x360.png`](assets/tma-cover-640x360.png) — 640×360. Исходник вёрстки: [`docs/tma-cover-640x360.html`](docs/tma-cover-640x360.html).
+
 | Главная | Трассы | Заезд |
 | --- | --- | --- |
 | <img src="docs/home.png" width="250" alt="Главный экран"> | <img src="docs/tracks.png" width="250" alt="Выбор трассы"> | <img src="docs/game.png" width="250" alt="Заезд"> |
